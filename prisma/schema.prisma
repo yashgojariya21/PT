@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model UserStock {
+  id              String   @id @default(uuid()) @db.Uuid
+  userId          String?  @map("user_id") @db.Uuid
+  stockName       String
+  buyPrice        Float
+  quantity        Int
+  totalInvestment Int
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @default(now()) @updatedAt
+
+  userid Login? @relation(fields: [userId], references: [id])
+
+  StockTransaction StockTransaction[]
+
+  @@map("user_stock")
+}
+
+model User {
+  id        String   @id @default(uuid()) @db.Uuid
+  fullName  String?
+  email     String   @unique
+  phoneCode String?  @map("phone_code")
+  phone     String
+  role      String?
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+
+  @@map("user")
+}
+
+model Login {
+  id         String   @id @default(uuid()) @db.Uuid
+  firstName  String   @map("first_name")
+  middleName String   @map("middle_name")
+  lastName   String   @map("last_name")
+  fullName   String
+  phoneCode  String   @map("phone_code")
+  phone      String
+  email      String   @unique
+  role       String?
+  isActive   Boolean  @default(true) @map("is_active")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  userStock        UserStock[]
+  stockTransaction StockTransaction[]
+  whatchlist       Whatchlist[]
+
+  @@map("login")
+}
+
+model StockTransaction {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String?  @map("user_id") @db.Uuid
+  stockId   String?  @map("stock_id") @db.Uuid
+  stockName String
+  type      String
+  quantity  Float
+  buyPrice  Float
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  stock UserStock? @relation(fields: [stockId], references: [id])
+  user  Login?     @relation(fields: [userId], references: [id])
+
+  @@map("stock_transaction")
+}
+
+model Whatchlist {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String?  @map("user_id") @db.Uuid
+  stockName   String
+  targetPrice Float
+  notes       String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+
+  user Login? @relation(fields: [userId], references: [id])
+
+  @@map("whatchlist")
+}
